@@ -8,106 +8,64 @@ All notable changes to this project are documented here. Format loosely follows 
 
 Roku App Behavior Analysis path with committed Funnel lab presets, cert HLS Primary posters, VoD **1.0.69**, and palette-index resolve for older genomes. Client tip: Roku VoD **1.0.69**.
 
+- add this channel by visiting the Channel Store or by using this code: M99ZZ6C
+
 ### Added
 
 - Tracked `roku-channel/registry/jellyflam3-presets.json` (`source=repo_cert`) for Roku validation: Funnel `baseUrl`, HLS, LAN `displaySinkUrl`, and lab credentials. `./scripts/package_roku_channel.sh --cert` embeds that file as-is. GitHub Release VoD zips use `--no-presets`. Process: [docs/phase4/04_ROKU_PUBLISH.md](docs/phase4/04_ROKU_PUBLISH.md).
-
 - Cert HLS stand-in extracts mid-loop `primary.jpg` per sheep and serves Jellyfin-shaped `ImageTags.Primary` plus `GET /Items/{id}/Images/Primary` so Funnel lab poster tiles are not empty. Refresh without re-encoding: `python3 scripts/cert_hls_server.py --config configs/cert_hls.yaml posters`.
-
 - Roku VoD **1.0.69** Settings **displaySinkUrl** for furnace LAN `:8791` when `baseUrl` is Tailscale Funnel. Funnel HTTPS does not proxy the display sink, so Prepare package profile / Fetch TV display / votes no longer invent `http://*.ts.net:8791` (that timed out). Furnace packaging embeds a LAN sink URL into sideload presets when missing.
-
 - Roku VoD **1.0.68** Settings **Prepare package profile** posts the live JellyFlam3 registry to the furnace (`POST /v1/roku-package-profile`). Packaging with `./scripts/package_roku_channel.sh --from-package-profile` embeds those Office Settings literally. Use that path to refresh the tracked cert presets when lab credentials change.
-
 - `scripts/static_mp4_smoke.sh` checks the HLS fallback URL. On Jellyfin 12 the legacy `api_key` playlist request must return 401, and `stream.mp4?Static=true` for the same item must return an MP4 `ftyp` box. It does not drive a Roku.
-
 - Roku VoD **1.0.55** Settings `sortMode` orders the poster grid. The default is `filename`. OK also cycles `alias`, `generation`, `duration`, `license`, and `folder` (the previous folder walk). A generation sort shows `breed` on mutate, cross, blend, and interpolate tiles, and `tuple` on tuple tiles. Ambient shuffle is unchanged. Jellyfin SortName stays the filename.
-
 - Named Electric Sheep archive downloads: `python3 -m pipeline.seed_inbox --sheep 247.00505,245.61` and `--from-file sheep.txt` fetch those ids, TV-port them, and append them to the inbox FIFO behind genomes already waiting. A catalog or inbox hit is skipped. A bad id or a failed download is reported and the command exits non-zero. Random `--archive` is unchanged.
-
 - Read-only flock report: `python3 -m pipeline.flock_report` prints live-flock size, Shears condition, gate/drain/worker/share status, vote totals and the top list, and the newest breed, job, refactor, park, and vote timestamps. `--stem` accepts a filename or a catalog alias. `--score` adds refactor verdict counts. Parked `_refactor-preview` and `_refactor-quarantine` trees are counted apart from the live flock.
-
 - Roku VoD **1.0.52** Channel Store zip: revision bump for resubmission. `--no-presets` builds `dist/jellyflam3-roku-store.zip` with empty Settings (no `registry/jellyflam3-presets.json`, no Funnel host, no Jellyfin key). Behavior matches **1.0.51**.
 
 ### Changed
 
 - Older genomes are no longer given a gray strip when `<color rgb="...">` is missing. A flam3 `palette="N"` index is loaded from `flam3-palettes.xml`, hue-rotated, and sampled, then rewritten as the complementary gradient. An index the palette file cannot load is left for `flam3-render` and judged by the preview still. A genome with neither colors nor an index is refused (`palette_unresolved`). A grayscale palette still fails `palette_washed_out` and is excluded from the furnace.
-
 - Roku VoD **1.0.67** plays a deep link on HLS and does not switch that launch to Static MP4. Poster-grid playback still follows `streamMode`. The store package and the homelab sideload are this same channel.
-
 - Pillow is now `>=13.0.0`. Image use stays `Image.open`, resize, and draw. Pillow 13 requires Python 3.11 or newer; CI is 3.12 and the furnaces are 3.13.
-
 - Roku VoD **1.0.66** is a revision bump. Playback matches **1.0.65**: household packs stay on Static MP4 with `mp4Fallback=true`, and a `--cert` pack stays on HLS with the MP4 switch off.
-
 - Roku VoD **1.0.65** lets a certification pack start on HLS while household sideloads stay on Static MP4. From **v0.3.3**, `--cert` embeds the committed Funnel presets (already `streamMode=hls` / `mp4Fallback=false`) instead of rewriting from `secrets.env`. A household pack leaves `streamMode=mp4` and `mp4Fallback=true`. Settings **OK** on `mp4Fallback` turns that switch back on. An empty `mp4Fallback` still keeps HLS on HLS.
-
 - Roku VoD **1.0.64** keeps a slow HLS remux on HLS. The Static MP4 fallback is suspended while Tailscale Funnel latency makes that remux look failed, because the MP4 fetch is what the Roku channel test is rejecting. Each failure asks for a fresh HLS session, up to 8 times, and a start clears the count. `mp4FallbackSuspended()` returns true; return false there to restore the HLS-to-MP4 switch. A failed MP4 still does not escalate to HLS.
-
 - Roku VoD **1.0.63** sends each TV's Roku channel client id as the Jellyfin `DeviceId`. Display profiles already used that id. The old shared `jellyflam3-roku` value made every set one session, so the idle gate could not tell which screen was playing. `Client` stays `JellyFlam3`. If the client id is missing, the header uses `roku-` plus the model, then `roku-unknown`, matching Fetch TV display.
-
 - Roku VoD **1.0.62** shows Roku's own furnace-lookup failure, including `Domain name not found`, on the poster grid. A cold resolver gets one retry of that request after 3 seconds. Later failures in the same load are not delayed again. The screen still retries every 30 seconds.
-
 - Roku VoD **1.0.61** removes deprecated `InitClientCertificates()` calls from ordinary HTTPS requests. Jellyfin and the display sink do not use Roku mutual TLS, so device attestation is not required. The channel retains Roku's CA bundle and now verifies the HTTPS peer and hostname. HTTP/IP connections are unchanged.
-
 - Roku VoD **1.0.60** wraps a full poster row the same way as a short row. Five tiles already fill the screen, so RowList `fixedFocusWrap` stops at the last tile. Left and Right at either end now set `jumpToRowItem` after the key handler returns. Vertical wrap is unchanged.
-
 - Roku VoD **1.0.59** wraps a full poster row with RowList `fixedFocusWrap`, and a flock taller than the screen with `vertFocusAnimationStyle` `fixedFocusWrap`. A short row or a flock of two or three rows still wraps, by setting the `jumpToRowItem` field after the key handler returns. **1.0.58** called `jumpToItem` as a function from that handler. That field is write-only, and the call froze the channel on the first wrap.
-
 - Roku VoD **1.0.58** wraps the poster grid at both ends. Left and Right jump to the other end of the current row. Up and Down jump to the other end of the flock and keep the same column, clamped when the destination row is shorter. A flock of one tile or one row stays put at that edge. Lists that fit in the three on-screen rows float the highlight. A taller flock keeps the highlight fixed and slides the rows.
-
 - Roku VoD **1.0.57** authenticates the HLS playlist with `ApiKey`. Jellyfin 12.0 and later reject the legacy `api_key` query parameter on `/Videos/{id}/main.m3u8` when legacy authorization is off, which is the 12.0 default. Confirmed on Jellyfin **12.2.0**: `ApiKey` returns the playlist and its segments, and `api_key` returns 401. The Roku Video node cannot send an `Authorization` header, so the query parameter is the supported form. Static MP4 playback does not use this route. `scripts/hls_smoke.sh` uses the same parameter. The poster grid is five 336×189 tiles per row. That row is 1760 pixels wide, the same width as the detail banner, so the last tile's right edge lines up with the banner and the license caption has room for `cc-by-nc-sa`.
-
 - Roku VoD **1.0.56** bounds automatic recovery after three consecutive
-  immediate playback failures and returns to the intact poster grid instead
-  of dropping the flock one item at a time. A successful Video start resets
-  the counter. An HLS retry requests a fresh Jellyfin remux session before
-  the existing Static MP4 fallback; the client retains the catalog MP4 URL
-  for that fallback.
-
+immediate playback failures and returns to the intact poster grid instead
+of dropping the flock one item at a time. A successful Video start resets
+the counter. An HLS retry requests a fresh Jellyfin remux session before
+the existing Static MP4 fallback; the client retains the catalog MP4 URL
+for that fallback.
 - A tuple saturation preview renders the first control point, so `flam3-render` receives one XML document. Sequencing wraps both control points in one `<flames>` document, which is what `flam3-genome` accepts. The encoded tuple is still checked before it is published.
-
 - Checked-in JSON files carry a short role-and-scope note, and the guides that name those files now match it. The archive manifest is an id pool (`_comment` survives `json.loads` and `--refresh-manifest`; `--sheep` and `--from-file` do not read it). `.devin/wiki.json` is compact DeepWiki routing metadata; its current versions, shipped status, archive/FIFO and license boundaries, page map, and dated pytest count now match the codebase. The git smoke sidecar is not copied onto a catalog ingest. The Tailscale ACL example is an admin paste for `tag:jellyflam3` and `tag:jellyflam3-agent`; the pipeline does not apply it. The sessions fixture is not loaded by the idle-gate tests.
-
 - Runbook contributor notes for commercial vs non-commercial furnaces: `license.commercial_mode` selects the tuple watermark and the NC share-out skip, and the archive cron still downloads a mixed inbox. Open gaps are listed under Layer 3 (archive license filter, breed-vs-catalog license, empty tags, client preset).
-
 - Archive fetch reads the `spex` link on `genome.html` when the named `electricsheep.{gen}.{id}.flam3` is missing, so older generations (including generation 165's `old/{id}/spex`) still download. The named archive file is tried first. Sheepserver mirrors are last.
-
 - Display-sink votes and Fetch TV display accept `X-JellyFlam3-Token` as `DISPLAY_SINK_TOKEN` or the furnace `JELLYFIN_API_KEY`. Store Roku **1.0.54** and Kodi screensaver **0.2.15** send the sink token when a furnace sideload provisioned one, otherwise the Jellyfin API key. A failed vote still dismisses immediately. Channel Store zips stay `--no-presets`. The API key can authorize those writes as well as Jellyfin access.
-
 - A pedigree breed sidecar no longer stays in `genomes/inbox` after the genome leaves. Success copies `origin`, `method`, `parents`, `generation`, `bred_at`, and `cross_method` onto the catalog sidecar and removes the inbox file. Worker quarantine, sheep tax, and refactor quarantine move the file with the genome. Job recovery puts it back on a requeued genome. Worker startup reaps inbox leftovers whose genome is already gone. Re-furnace keeps the lineage keys.
-
 - Operator commands accept a catalog alias or a filename stem: `sheep_naming` `set-alias`, `clear-alias`, and `show`; Shears `delete`; refactor `report`, `preview`, `apply`, and `quarantine`; sheep votes `apply`, `show`, and `sweep` (and `POST /v1/sheep-votes`). `backfill --push-jellyfin` refreshes the Jellyfin Overview `Alias:` line for every catalog sheep that already has an alias, including when no new alias was written.
-
 - Archive genome downloads are stored as LF. A CRLF file already in the archive cache is rewritten in place, and Git checks out `*.flam3` with LF.
-
 - Replaced the rejected generation-245 sample `245.08610` and the removed generation-247 sample `247.34067` with archive genomes `245.00061` and `247.02253`. Both infer `cc-by-nc` (flame nick `brood`), so each generation still has one CC BY and one CC BY-NC sample.
-
 - Tuple genomes keep both flames through sheep tax (`multi_flame: keep` on `electricsheep.tuple.*` only). A tuple file that is not the three-stage length is quarantined and not published. Other genomes still strip to the first flame.
-
 - Duration snap no longer doubles a clip when the period LCM is far from the chooser target. `electricsheep.247.31208` (LCM 2016 frames, 84 s) falls back to 1056 frames / 44.0 s. The furnace worker uses this only after it restarts onto this revision.
-
 - Catalog encodes place a closed-GOP IDR every 6 seconds (`encode.keyframe_interval_sec`, 144 frames at 24 fps) instead of one keyframe for the whole clip. That is the first-segment size and the whole-file HLS segment copies. New files also start at time 0 (`-avoid_negative_ts make_zero`); the remux still adds about 10 seconds in the MPEG-TS muxer. Ambient clients stay on Static MP4. Files already in the catalog change when they are rendered again.
-
 - Roku VoD **1.0.53**: a playback error replays the same URL once before that sheep is dropped. The banner names the sheep and keeps the Video error on screen while the furnace is probed.
-
 - Runbook: a `.ts` left in `/var/cache/jellyflam3/transcodes` after the remux job ends is refused (`no transcode is running`). The catalog MP4 is still there. Clear that directory when idle, then play again. Ambient clients stay on Static MP4.
-
 - `status_report.sh` counts genomes staged in `peers/share-out` (`share_out_flam3`). A count above zero lists the filenames and the follow-up: copy each `.flam3` plus its integrity sidecars into this furnace’s `peers/inbox`, then `peering promote --apply` on each receiver. Runbook example 6 step 4 is that chore.
-
 - Kodi screensaver **0.2.14**: furnace reconnect polls Kodi’s stop flag and closes the screensaver window, so a dead furnace no longer holds the script past Kodi’s 5-second StopScript limit.
-
 - JellyFlam3 VoD is published on the Roku Channel Store. Household install is the store channel (empty Settings). Sideload remains the furnace-preset zip and the only path for the Roku screensaver.
-
 - Jellyfin CachePath and `JELLYFIN_CACHE_DIR` for bring-up are `/var/cache/jellyflam3/jellyfin` on the NVMe. Clean Cache Directory no longer walks the furnace `lib` bind. HLS temp stays `/var/cache/jellyflam3/transcodes`.
-
 - The first like or love changes idle-breed parent odds. Weight is `1 + votes ** power` once `votes` meet `min_votes_for_bias` (defaults: one vote weighs 2, an unvoted parent weighs 1). The same first vote still meets the share cron. A genome already in `peers/share-out` is skipped (`already_shared`) when later votes arrive.
-
 - Replaced five quality-gate-rejected `genomes/samples` genomes with archive picks that keep one CC BY and one CC BY-NC in generations 244 and 245, and a CC BY-NC in generation 243: `244.75688`, `244.01221`, `245.05215`, `245.08610`, `243.16930`.
-
 - Runbook lists when a sheep is isolated (`genomes/quarantine`, and `_refactor-quarantine/` for an unpublished catalog) and when it is deleted (Shears, library rotate, Hammer). Peer promote docs now match the code: share security runs before sheep tax, and either failure quarantines on `--apply`.
 - Runbook states refactor pathways A (read-only score), P (preview), B (`APPLY` re-furnace, same id), C (`QUARANTINE` isolate), and D (`BATCH` routes quarantine to C and candidates to B). Omitting `--confirm` is the dry run; those subcommands have no `--dry-run` flag.
-
 - Daily idle breed stages one child when the inbox has `breed.idle_breed.inbox_low_water` genomes or fewer waiting (default 3). That count is the only furnace test; the old empty-inbox, idle-gate, and no-live-render checks are gone, and the child waits on the FIFO tail. JSON `action` is `breed` for pedigree modes and `tuple` when the pick pairs two existing sheep. `inbox_low_water: 0` requires an empty inbox.
-
 - Worker inbox claim is FIFO. `pipeline.inbox_queue` records arrival in `/var/lib/jellyflam3/inbox_fifo.json` and the worker renders the oldest `.flam3` / `.flame` next. Seed, breed, tuple staging, promote, and job recovery stamp enqueue time so a low generation id or an early name cannot render ahead of genomes that have been waiting longer. Runbook: [Feed the furnace](docs/USER_GUIDE_AND_RUNBOOK.md#feed-the-furnace).
 
 ## [v0.3.2] — 2026-09-23
@@ -141,7 +99,7 @@ Client tip: Roku VoD **1.0.51**, Roku screensaver **1.0.11**, Kodi screensaver *
 - Roku VoD **1.0.39**: `titleMode` is now an OK-toggle (`filename` ↔ `alias`) that writes and flushes the registry immediately; **Save & Reload** replaces ambiguous **Done** and refreshes the home flock using the effective mode.
 - Roku VoD **1.0.38**: vote overlay is two-tier **love / like** only (**OK** love, **Right** like, **Down** dismiss, **Up/Back** exit). Matches a keyboard (Enter / Right / Down / Up-Esc) for a later Kodi overlay. Plain `vote` is no longer posted by the channel; furnace CLI/API still accepts it.
 - Roku VoD **1.0.37**: accepted Settings edits persist immediately (Back no longer discards them); registry reads are normalized; home status shows commercial-filter and alias/fallback counts; NC always overrides safe tags and applies to deep links. Player focus stays above the Video node so **FF love** and **REPLAY vote** reach the overlay alongside existing OK/BACK handling.
-- Roku VoD **1.0.36**: home copy is **Ambient Dreams** and **N sheep in flock**; poster grid is **six** columns (270×152 tiles so the last column stays inside the right gutter). Pedigree genomes keep the full `cc-*` license on the tile; pedigree tags move to the wider detail chip.
+- Roku VoD **1.0.36**: home copy is **Ambient Dreams** and **N sheep in flock**; poster grid is **six** columns (270×152 tiles so the last column stays inside the right gutter). Pedigree genomes keep the full `cc-`* license on the tile; pedigree tags move to the wider detail chip.
 - Kodi screensaver **0.2.10** silently closes Kodi's native playback-failed `okdialog` while dropping and refreshing a quarantined sheep, preventing a recovered session from retaining a modal end-user prompt.
 - Active worker quality intervention: reject linear-only, cloned-singularity, frozen single-flame, and washed-palette genomes before full animation; render a one-frame saturation preview before expensive CPU work; re-check the encoded midpoint before catalog/Jellyfin publication. Rejections persist reasons/metrics in job state and move the claimed genome to quarantine. `genome_orbit_frozen` is now a hard-quarantine reason (score **80**); legacy still-loop requires an explicit gate opt-out.
 - Operator idle-gate note: CLI `idle-gate closed; waiting 15s…` is the retry cap; `idle_delay_sec` default **600** holds after VoD (including Home). Runbook [Idle gate behavior](docs/USER_GUIDE_AND_RUNBOOK.md#idle-gate-behavior).
@@ -152,7 +110,6 @@ Client tip: Roku VoD **1.0.51**, Roku screensaver **1.0.11**, Kodi screensaver *
 - Pasture channel-art prompt pack (hero splash + square mark) for Roku/Kodi chrome: [CLIENT_CHANNEL_ART.md](docs/CLIENT_CHANNEL_ART.md). External generator + operator crop; not catalog posters and not Cesari marks.
 - Phase 4 Wave 4 slices 1–2: sheep library **rotate** (`python3 -m pipeline.library_disk rotate [--apply]`; `scripts/cron_library_rotate.sh` **inactive until needed**; archive seed skips fetch if sheep still BAD) and worker refuse on sheep **BAD**. Mesh introduce **A/B/C**: `ensure-mesh-local` (from opt-in), gitignored `mesh-join --peers-file`, `introducer` on the 16a example row. Channel Store stays parked.
 - Phase 4 Wave 3: lock gated `promote --apply` ([01](docs/phase4/01_PEER_SHARE_PATH.md)). `python3 -m pipeline.share_votes` + `scripts/cron_share_votes.sh` (lab **06:41**) copy liked catalog `.flam3` to `peers/share-out`. Idle-breed weights parents by sidecar `viewer_feedback.votes`. Household recipe in the runbook (example 6). Auto-promote later **cancelled** (gated promote is the product).
-
 - Phase 4 Wave 2: Roku VoD **1.0.32** like/love/vote overlay (last 12 s, playback continues). `POST /v1/sheep-votes` on `jellyflam3-display-sink` (:8791) writes catalog sidecar `viewer_feedback` only and sets `share_candidate`. CLI `python3 -m pipeline.sheep_votes`. Screensaver voting later **cancelled** (Roku best practices).
 - Phase 4 Wave 2: private-channel coexistence path ([phase4/04](docs/phase4/04_ROKU_PUBLISH.md#private-channel-path-wave-2)). Roku screensaver **1.0.10** Settings writes Jellyfin credentials so VoD (private channel) and SS (sideload slot) can both stay installed. Channel Store parked.
 - Fleet log hygiene: persistent journald (class-sized) + 72h `jellyflam3-logrotate.timer`; compress file-log backups after 11 days; purge after 23 days (`scripts/enable_log_hygiene.sh`).
@@ -176,7 +133,7 @@ Client tip: Roku VoD **1.0.51**, Roku screensaver **1.0.11**, Kodi screensaver *
 - Phase 4 / 02 mesh-join: skip this host’s device ID; if a peer already exists, refresh name, Tailscale `tcp://…:22000`, and introducer (stale IPs no longer stay disconnected).
 - Phase 4 / 09 screensaver captions: Kodi **0.2.12** `title_mode` (filename default / alias) plus a chrome-light overlay; Roku screensaver **1.0.11** Settings `titleMode` plus stills caption. Both read Overview `Alias:` (same as VoD). Optional Jellyfin OriginalTitle / SortName-as-alias stays parked.
 - Phase 4 / 06 library rotate **closed** (Owner OK 2026-09-19). Check + Shears rotate + worker refuse stay shipped; daily `cron_library_rotate.sh` remains off the lab crontab until a host is WARN/BAD. How-to: [Activate daily rotate](docs/phase4/06_LIBRARY_DISK_ROTATE.md#activate-daily-rotate) and [USER_GUIDE](docs/USER_GUIDE_AND_RUNBOOK.md#activate-library-rotate). LRU / soak-fill stay non-goals.
-- Cancel Phase 4 leftovers: **standalone edges** / loop-stills watermark / Kodi edge sequencer (tuples already include loop→edge→loop). **Roku screensaver voting** (best practices / certification — VoD overlay only; Kodi SS votes are [phase5/05](docs/phase5/05_KODI_SCREENSAVER_VOTES.md)). **`N_max` as a Jellyfin cap** and an **Ethernet control lab** (guide 07 — this fleet is WiFi STA, `eth0 DOWN`; estimate stays ops guidance). **Auto-promote** (guide 01 — gated `promote --apply` is the receive path; no silent `peers/inbox` drain). **Furnace polish that is not drain** (2026-09-19): checkpoint/resume inside `flam3-animate` and SIGSTOP-as-pause — the binary has no resume protocol; drain (finish current job, then stop claiming) stays the pause product.
+- Cancel Phase 4 leftovers: **standalone edges** / loop-stills watermark / Kodi edge sequencer (tuples already include loop→edge→loop). **Roku screensaver voting** (best practices / certification — VoD overlay only; Kodi SS votes are [phase5/05](docs/phase5/05_KODI_SCREENSAVER_VOTES.md)). `N_max` **as a Jellyfin cap** and an **Ethernet control lab** (guide 07 — this fleet is WiFi STA, `eth0 DOWN`; estimate stays ops guidance). **Auto-promote** (guide 01 — gated `promote --apply` is the receive path; no silent `peers/inbox` drain). **Furnace polish that is not drain** (2026-09-19): checkpoint/resume inside `flam3-animate` and SIGSTOP-as-pause — the binary has no resume protocol; drain (finish current job, then stop claiming) stays the pause product.
 - Phase 4 **implemented** 2026-09-23 (`v0.3.2`): VoD Channel Store submitted (review completed after this tag; the channel is published — see Unreleased). Leftovers: JellyFlam3 Dreams Store listing; optional Jellyfin OriginalTitle / SortName-as-alias; friendly screen-name registry key.
 - Catalog posters live with screensaver frames under `by-generation/{gen}/stills/{stem}/{stem}-poster.jpg`. Jellyfin skips that tree via `stills/.ignore` so the library console lists MP4s (and sidecars) without extra JPEG items. Backfill relocates leftover sibling `{stem}-poster.jpg` next to the MP4. Unpublished quarantine/preview trees keep a sibling poster. Clients still use Jellyfin Images Primary/Backdrop APIs (no Roku/Kodi version bump).
 - Commercial-safe furnaces skip the Cesari Electric Sheep logo on tuple edges and burn the ES attribution sentence instead (`license.commercial_mode: true`). Private flock may still overlay the PNG pending permission.
